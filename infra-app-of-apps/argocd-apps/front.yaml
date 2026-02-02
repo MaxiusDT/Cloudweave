@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frontend
+  namespace: argocd
+  annotations:
+    # On ajoute une sync-wave pour s'assurer que le frontend se déploie
+    # APRÈS l'infrastructure de base comme Nginx.
+    # Une valeur plus élevée signifie une exécution plus tardive.
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:BastienSLS/T-CLO-902-JAILBREAK.git
+    targetRevision: feat/keycloak
+    path: infra-app-of-apps/front/helm-chart
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: frontend
+  syncPolicy:
+    automated: { prune: true, selfHeal: true } # prune: pour supprimer les ressources qui ne sont plus dans Git | selfHeal: pour corriger si une ressource est modifiée manuellement
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,19 @@
+kind: Application
+metadata:
+  name: prometheus
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/BastienSLS/T-CLO-902-JAILBREAK.git
+    path: infra/monitoring/prometheus/helm-chart
+    targetRevision: develop
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prometheus
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

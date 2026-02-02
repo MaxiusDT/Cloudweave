@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nginx-ingress
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/BastienSLS/T-CLO-902-JAILBREAK
+    path: infra/nginx-ingress/helm-chart
+    targetRevision: develop
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nginx-ingress
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

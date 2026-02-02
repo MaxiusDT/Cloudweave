@@ -1,0 +1,4 @@
+# extraScrapeConfigs: |
+#   - job_name: 'trivy-operator'
+#     static_configs:
+#       - targets: ['trivy-operator.monitoring.svc.cluster.local:80']

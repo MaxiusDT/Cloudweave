@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  front:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2025-05-23T15:11:54.881353953Z"
+    description: A Helm chart for CLOUD-902-TLS-1 backend
+    digest: a5c2f124f6a7b729aa7a21ccfeaa96e34b0c841f48b0adc46a8b2c6794681471
+    name: backend
+    type: application
+    urls:
+    - backend-0.1.0.tgz
+    version: 0.1.0
+generated: "2025-05-23T15:11:54.880969548Z"

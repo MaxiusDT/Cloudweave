@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "15"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:BastienSLS/T-CLO-902-JAILBREAK.git
+    path: infra-app-of-apps/monitoring/alloy/helm-chart
+    targetRevision: feat/keycloak
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: alloy
+  syncPolicy:
+    automated: { prune: true, selfHeal: true } # prune: pour supprimer les ressources qui ne sont plus dans Git | selfHeal: pour corriger si une ressource est modifiée manuellement
+    syncOptions:
+      - CreateNamespace=true
+

@@ -1,0 +1,19 @@
+<div class="locker left">
+  <img src="logo.png" alt="Logo">
+  <span>T-CLO-902</span>
+</div>
+
+<div class="spacer"></div>
+
+<div class="locker blink">
+  <span
+    class="status-indicator"
+    [ngClass]="{
+      online: httpService.$isOnline(),
+      offline: !httpService.$isOnline()
+    }"
+  ></span>
+  <span [ngClass]="{ blink: !httpService.$isOnline() }">
+    {{ $statusMessage() }}
+  </span>
+</div>

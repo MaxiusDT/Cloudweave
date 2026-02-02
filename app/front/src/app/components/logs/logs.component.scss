@@ -1,0 +1,26 @@
+:host {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+
+  .logs-container {
+    display: flex;
+    flex-flow: row;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    gap: 1rem;
+
+    .container {
+      display: flex;
+      flex-flow: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+  }
+}

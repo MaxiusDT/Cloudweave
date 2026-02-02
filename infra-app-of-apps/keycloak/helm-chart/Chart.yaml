@@ -1,0 +1,11 @@
+apiVersion: v2
+name: keycloak-wrapper
+description: A Helm chart wrapper for Keycloak in T-CLO-902 project
+type: application
+version: 0.1.0
+appVersion: "26.2.5"
+
+dependencies:
+  - name: keycloak
+    version: "24.7.4" 
+    repository: "https://charts.bitnami.com/bitnami"

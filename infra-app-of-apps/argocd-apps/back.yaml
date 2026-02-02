@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backend
+  namespace: argocd
+  annotations:
+    # Le backend doit être déployé APRES Nginx mais AVANT le frontend.
+    # Nginx (0) -> Backend (5) -> Frontend (10)
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:BastienSLS/T-CLO-902-JAILBREAK.git
+    targetRevision: feat/keycloak
+    path: infra-app-of-apps/back/helm-chart 
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: backend
+  syncPolicy:
+    automated: { prune: true, selfHeal: true } # prune: pour supprimer les ressources qui ne sont plus dans Git | selfHeal: pour corriger si une ressource est modifiée manuellement
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,31 @@
+keycloak:
+
+# --- authentification ---
+  auth:
+    adminUser: admin
+    existingSecret: "keycloak-admin-credentials"
+    secretPasswordKey: "admin-password"
+
+# --- base de données ---
+  postgresql:
+    enabled: true
+    primary:
+      persistence:
+        storageClass: "local-path"
+
+# --- Configuration de l'accès externe (Ingress) ---
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hostname: keycloak.moncluster.local
+    annotations:
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    tls: true
+    # Le chart Bitnami utilise `extraTls` pour référencer un secret existant.
+    extraTls:
+      - hosts:
+          - keycloak.moncluster.local
+        secretName: moncluster-wildcard-tls
+  # indique à keycloak de faire confiance aux en-têtes X-Forwarded-* envoyés par l'ingress nginx
+  proxy: edge

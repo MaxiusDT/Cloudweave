@@ -1,0 +1,17 @@
+ingress-nginx:
+  controller:
+    service:
+      type: LoadBalancer
+
+    ingressClassResource:
+      name: nginx
+      enabled: true
+
+    ingressClass: nginx
+
+    # Optional if deployed on bare metal
+    hostPort:
+      enabled: false
+
+    metrics:
+      enabled: false

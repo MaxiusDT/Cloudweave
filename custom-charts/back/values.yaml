@@ -1,0 +1,23 @@
+replicaCount: 1
+
+image:
+  repository: fredericledouarin1/cloud-902-backend
+  tag: 1.2.0
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  ports:
+    default:
+      name: default
+      port: 3000
+      targetPort: 3000
+      protocol: TCP
+    prometheus:
+      name: prometheus
+      port: 9464
+      targetPort: 9464
+      protocol: TCP
+
+
+resources: {}

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-monitoring-alertmanager-0
+  labels:
+    app.kubernetes.io/instance: monitoring
+    app.kubernetes.io/name: alertmanager
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: prometheus
+    name: storage-prometheus-alertmanager-0
+  hostPath:
+    path: /mnt/data/monitoring-alertmanager-0
+    type: DirectoryOrCreate

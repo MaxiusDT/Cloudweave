@@ -1,0 +1,18 @@
+# infra/cluster-config/priority-classes.yaml
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: critical-priority 
+value: 1000000 # Un nombre élevé. Plus le nombre est grand, plus la priorité est haute.
+globalDefault: false 
+description: "Cette PriorityClass est utilisée pour les composants critiques du cluster comme ArgoCD."
+
+---
+
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: normal-priority
+value: 500000
+globalDefault: false
+description: "Cette PriorityClass est utilisée pour les applications standards."

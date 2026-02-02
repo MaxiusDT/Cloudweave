@@ -1,0 +1,8 @@
+# metallb-config/values.yaml
+ipAddressPool:
+  name: my-ip-pool
+  addresses:
+    - 172.20.10.10-172.20.10.14
+advertisement:
+  name: my-l2-adv
+  poolName: my-ip-pool

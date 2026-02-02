@@ -1,0 +1,15 @@
+services:
+  frontend:
+    image: cloud-902-frontend
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+  backend:
+    image: cloud-902-backend
+    build:
+      context: ./back
+    ports:
+      - "3000:3000"
+ 

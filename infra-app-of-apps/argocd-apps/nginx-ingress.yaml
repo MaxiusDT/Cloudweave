@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nginx-ingress
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0" # Permet de gérer l'ordre de déploiement, utile dans un pattern App of Apps
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:BastienSLS/T-CLO-902-JAILBREAK.git
+    targetRevision: feat/keycloak
+    path: infra-app-of-apps/nginx-ingress/helm-chart
+    helm:
+      valueFiles:
+        - common-values.yaml # Utilise votre fichier de valeurs personnalisées
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nginx-ingress
+  syncPolicy:
+    automated: { prune: true, selfHeal: true } # prune: pour supprimer les ressources qui ne sont plus dans Git | selfHeal: pour corriger si une ressource est modifiée manuellement
+    syncOptions:
+      - CreateNamespace=true

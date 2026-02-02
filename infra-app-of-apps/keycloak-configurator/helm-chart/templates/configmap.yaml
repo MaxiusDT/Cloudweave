@@ -1,0 +1,105 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-scripts
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  configure-keycloak.sh: |-
+    #!/bin/bash
+    # 'set -e' arrête le script si une commande échoue.
+    # 'set -o pipefail' propage les erreurs dans les pipelines (ex: cmd1 | cmd2).
+    set -eo pipefail
+
+    echo "--- Démarrage de la configuration de Keycloak ---"
+
+    # --- Étape 1: Authentification auprès de Keycloak ---
+    echo "Authentification auprès de Keycloak en utilisant l'utilisateur de bootstrap..."
+    /opt/keycloak/bin/kcadm.sh config credentials \
+      --server {{ .Values.keycloak.url }} \
+      --realm master \
+      --user {{ .Values.keycloak.adminUser }} \
+      --password "$(cat /mnt/secrets/keycloak-admin/{{ .Values.keycloak.adminPasswordSecretKey }})"
+
+    # --- Étape 2: Création du Realm ---
+    REALM_NAME={{ .Values.keycloak.realmName }}
+    if /opt/keycloak/bin/kcadm.sh get realms/$REALM_NAME > /dev/null 2>&1; then
+      echo "Le Realm '$REALM_NAME' existe déjà."
+    else
+      echo "Création du Realm '$REALM_NAME'..."
+      /opt/keycloak/bin/kcadm.sh create realms -s realm=$REALM_NAME -s enabled=true
+    fi
+
+    # --- Étape 3: Création/Mise à jour des clients OIDC (Rendu idempotent) ---
+    ARGOCD_CLIENT_SECRET=$(cat /mnt/secrets/argocd-oidc/{{ .Values.argoCd.existingSecret.key }})
+    GRAFANA_CLIENT_SECRET=$(cat /mnt/secrets/grafana-oidc/{{ .Values.grafana.existingSecret.key }})
+
+    # Fonction pour créer ou mettre à jour un client
+    create_or_update_client() {
+      local CLIENT_ID_KCADM=$1
+      local CLIENT_JSON=$2
+      # Récupère l'ID interne du client (pas le clientId)
+      KC_CLIENT_ID=$(/opt/keycloak/bin/kcadm.sh get clients -r $REALM_NAME -q clientId=$CLIENT_ID_KCADM --fields id --format csv --noquotes)
+      if [ -z "$KC_CLIENT_ID" ]; then
+        echo "Création du client '$CLIENT_ID_KCADM'..."
+        /opt/keycloak/bin/kcadm.sh create clients -r $REALM_NAME -f - <<< "$CLIENT_JSON"
+      else
+        echo "Mise à jour du client '$CLIENT_ID_KCADM' (ID: $KC_CLIENT_ID)..."
+        /opt/keycloak/bin/kcadm.sh update clients/$KC_CLIENT_ID -r $REALM_NAME -f - <<< "$CLIENT_JSON"
+      fi
+    }
+
+    # Définition et appel pour Argo CD
+    ARGOCD_JSON=$(cat <<EOF
+    {
+        "clientId": "{{ .Values.argoCd.clientId }}", "secret": "$ARGOCD_CLIENT_SECRET", "enabled": true,
+        "clientAuthenticatorType": "client-secret", "protocol": "openid-connect", "publicClient": false, "fullScopeAllowed": false,
+        "redirectUris": [ "{{ .Values.argoCd.baseUrl }}/api/dex/callback" ]
+    }
+    EOF
+    )
+    create_or_update_client "{{ .Values.argoCd.clientId }}" "$ARGOCD_JSON"
+
+    # Définition et appel pour Grafana
+    GRAFANA_JSON=$(cat <<EOF
+    {
+        "clientId": "{{ .Values.grafana.clientId }}", "secret": "$GRAFANA_CLIENT_SECRET", "enabled": true,
+        "clientAuthenticatorType": "client-secret", "protocol": "openid-connect", "publicClient": false, "fullScopeAllowed": false,
+        "redirectUris": [ "{{ .Values.grafana.baseUrl }}/login/generic_oauth" ], "baseUrl": "{{ .Values.grafana.baseUrl }}/"
+    }
+    EOF
+    )
+    create_or_update_client "{{ .Values.grafana.clientId }}" "$GRAFANA_JSON"
+
+    # --- Étape 4: Création des groupes ---
+    echo "Création des groupes..."
+    /opt/keycloak/bin/kcadm.sh create groups -r $REALM_NAME -s name=cluster-admins -i || echo "Groupe 'cluster-admins' déjà existant."
+    /opt/keycloak/bin/kcadm.sh create groups -r $REALM_NAME -s name=monitoring-admins -i || echo "Groupe 'monitoring-admins' déjà existant."
+
+    # --- Étape 5: Création/Mise à jour des utilisateurs permanents ---
+    {{- range .Values.users }}
+    echo "--- Traitement de l'utilisateur '{{ .username }}' ---"
+    USER_ID=$(/opt/keycloak/bin/kcadm.sh get users -r $REALM_NAME -q username={{ .username }} --fields id --format csv --noquotes)
+    
+    if [ -z "$USER_ID" ]; then
+      echo "Création de l'utilisateur '{{ .username }}'..."
+      USER_ID=$(/opt/keycloak/bin/kcadm.sh create users -r $REALM_NAME -s username={{ .username }} -s enabled=true -s firstName='{{ .firstName }}' -s lastName='{{ .lastName }}' -s email='{{ .email }}' -i)
+      echo "Définition du mot de passe pour le nouvel utilisateur '{{ .username }}'..."
+      /opt/keycloak/bin/kcadm.sh set-password -r $REALM_NAME --userid $USER_ID --new-password "$(cat /mnt/secrets/users/{{ .username }}/{{ .passwordSecret.key }})" --temporary=false
+    else
+      echo "L'utilisateur '{{ .username }}' existe déjà. Le mot de passe n'est pas modifié."
+    fi
+
+    # --- Assignation aux groupes ---
+    {{- range .groups }}
+    echo "Assignation de '{{ $.username }}' au groupe '{{ . }}'..."
+    GROUP_ID=$(/opt/keycloak/bin/kcadm.sh get groups -r $REALM_NAME -q name={{ . }} --fields id --format csv --noquotes)
+    /opt/keycloak/bin/kcadm.sh update users/$USER_ID/groups/$GROUP_ID -r $REALM_NAME -s realm=$REALM_NAME -s userId=$USER_ID -s groupId=$GROUP_ID -n
+    {{- end }}
+    {{- end }}
+
+    echo "--- Configuration de Keycloak terminée avec succès ! ---"

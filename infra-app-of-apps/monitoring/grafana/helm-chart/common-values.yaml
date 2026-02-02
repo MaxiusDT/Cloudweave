@@ -1,0 +1,40 @@
+grafana:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    path: /
+    pathType: Prefix
+    annotations: 
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - grafana.moncluster.local
+    tls:
+      - hosts:
+          - grafana.moncluster.local
+        secretName: moncluster-wildcard-tls
+
+  grafana.ini:
+    server:
+      root_url: "https://grafana.moncluster.local"
+      # OPTIONNEL: Si Grafana ne redirige pas correctement, cette option peut aider
+      # serve_from_sub_path: false
+
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-server.prometheus.svc.cluster.local:80
+        access: proxy
+        isDefault: true
+      - name: Tempo
+        type: tempo
+        url: http://tempo.tempo.svc.cluster.local:3100
+        access: proxy
+        isDefault: false
+      # - name: Loki
+      #   type: loki
+      #   url: http://loki-gateway:80
+      #   access: proxy
+      #   isDefault: false

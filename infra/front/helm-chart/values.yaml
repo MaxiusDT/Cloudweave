@@ -1,0 +1,14 @@
+front:
+  replicaCount: 1
+
+  image:
+    repository: fredericledouarin1/cloud-902-frontend
+    tag: v1.1.0
+    pullPolicy: Always
+
+  service:
+    type: ClusterIP
+    port: 4200
+
+  resources: {}
+

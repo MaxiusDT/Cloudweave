@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    # Le finalizer garantit que si vous supprimez cette app,
+    # ArgoCD supprimera d'abord proprement toutes les apps enfants.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:BastienSLS/T-CLO-902-JAILBREAK.git
+    targetRevision: feat/keycloak # Adaptez si besoin
+    path: infra-app-of-apps/argocd-apps  # Le dossier contenant les fichiers .yaml des apps enfants
+  destination:
+    server: https://kubernetes.default.svc
+    # Les objets Application eux-mêmes seront créés dans le namespace 'argocd'
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true } # prune: pour supprimer les ressources qui ne sont plus dans Git | selfHeal: pour corriger si une ressource est modifiée manuellement

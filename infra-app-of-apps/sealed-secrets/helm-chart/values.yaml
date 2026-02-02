@@ -1,0 +1,6 @@
+sealed-secrets:
+  # Pour l'instant, nous n'avons pas besoin de surcharger de valeurs.
+  # Si un jour nous voulons changer quelque chose, ce serait ici.
+  # Par exemple :
+  # replicaCount: 2
+  {}

@@ -1,0 +1,32 @@
+keycloak:
+  url: http://keycloak.keycloak.svc.cluster.local:8080
+  adminUser: admin
+  adminPasswordSecret: keycloak-admin-credentials
+  adminPasswordSecretKey: admin-password
+  realmName: moncluster
+
+argoCd:
+  baseUrl: https://argocd.moncluster.local
+  clientId: argocd
+  existingSecret:
+    name: argocd-oidc-credentials-for-configurator
+    key: clientSecret
+
+grafana:
+  baseUrl: https://grafana.moncluster.local
+  clientId: grafana
+  existingSecret:
+    name: grafana-oidc-credentials-for-configurator
+    key: clientSecret
+
+users:
+  - username: pipou
+    firstName: pipou
+    lastName: loulou
+    email: pipou.loulou@pipouloutax.fr
+    passwordSecret:
+      name: pipou-credentials
+      key: password
+    groups:
+      - cluster-admins
+      - monitoring-admins

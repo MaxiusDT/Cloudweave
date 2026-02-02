@@ -1,0 +1,11 @@
+# infra-app-of-apps/sealed-secrets/helm-chart/Chart.yaml
+apiVersion: v2
+name: sealed-secrets-wrapper
+description: A Helm chart wrapper for the official Sealed Secrets chart.
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: sealed-secrets
+    version: "2.5.1"
+    repository: "https://bitnami-labs.github.io/sealed-secrets"

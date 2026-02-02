@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-flow: column;
+  height: 100%;
+  padding: 10rem;
+  align-items: center;
+
+  form {
+    display: flex;
+    flex-flow: column;
+    padding: 0 1rem;
+    height: auto;
+    width: 40vw;
+
+    h1 {
+      text-align: center;
+    }
+  }
+
+  .buttons {
+    display: flex;
+    flex-flow: row;
+    justify-content: space-between;
+  }
+}

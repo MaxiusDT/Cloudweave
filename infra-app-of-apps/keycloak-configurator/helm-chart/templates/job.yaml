@@ -1,0 +1,85 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    # Très important: dit à Argo CD de lancer ce Job pendant la phase de synchronisation.
+    argocd.argoproj.io/hook: Sync
+    # ...et de le supprimer une fois qu'il a réussi. Cela évite qu'Argo CD ne voie
+    # un Job 'Completed' et pense que l'application est "OutOfSync".
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  # Permet à Kubernetes de nettoyer le pod du Job après sa complétion
+  ttlSecondsAfterFinished: 3600
+  # Nombre de tentatives avant d'abandonner
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: configurator
+          image: "quay.io/keycloak/keycloak:{{ .Chart.AppVersion }}"
+          command: ["/bin/sh", "-c", "sleep 3600"]
+          volumeMounts:
+            # Montage du script de configuration
+            - name: scripts
+              mountPath: /scripts
+            # Montage du secret admin de Keycloak
+            - name: keycloak-admin-secret
+              mountPath: /mnt/secrets/keycloak-admin
+              readOnly: true
+            # Montage du secret OIDC pour Argo CD
+            - name: argocd-oidc-secret
+              mountPath: /mnt/secrets/argocd-oidc
+              readOnly: true
+            # Montage du secret OIDC pour Grafana
+            - name: grafana-oidc-secret
+              mountPath: /mnt/secrets/grafana-oidc
+              readOnly: true
+            # --- Montage dynamique des secrets des utilisateurs ---
+            # Boucle sur chaque utilisateur défini dans values.yaml
+              {{- range .Values.users }}
+              # Si un passwordSecret est défini pour cet utilisateur...
+              {{- if .passwordSecret }}
+              # ... on monte le secret correspondant dans un dossier unique.
+            - name: user-{{ .username | lower | replace "." "-" }}-secret
+              mountPath: /mnt/secrets/users/{{ .username }}
+              readOnly: true
+              {{- end }}
+              {{- end }}
+      volumes:
+        # Volume pour le script de configuration
+        - name: scripts
+          configMap:
+            name: {{ .Release.Name }}-scripts
+            defaultMode: 0755 # Rendre les scripts exécutables
+        # Volume pour le secret admin de Keycloak
+        - name: keycloak-admin-secret
+          secret:
+            secretName: {{ .Values.keycloak.adminPasswordSecret }}
+        # Volume pour le secret OIDC d'Argo CD
+        - name: argocd-oidc-secret
+          secret:
+            secretName: {{ .Values.argoCd.existingSecret.name }}
+        # Volume pour le secret OIDC de Grafana
+        - name: grafana-oidc-secret
+          secret:
+            secretName: {{ .Values.grafana.existingSecret.name }}
+        # --- Définition dynamique des volumes pour les secrets des utilisateurs ---
+          {{- range .Values.users }}
+          {{- if .passwordSecret }}
+        - name: user-{{ .username | lower | replace "." "-" }}-secret
+          secret:
+            secretName: {{ .passwordSecret.name }}
+          {{- end }}
+          {{- end }}

@@ -1,0 +1,10 @@
+apiVersion: v2
+name: metallb-install
+description: A Helm chart that includes metallb dependency
+version: 1.0.0
+
+dependencies:
+  - name: metallb
+    version: 0.14.9
+    repository: https://metallb.github.io/metallb
+

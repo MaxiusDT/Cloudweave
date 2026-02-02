@@ -1,0 +1,45 @@
+<div class="logs-container">
+  <div class="container">
+    <mat-form-field>
+      <mat-label>Status code</mat-label>
+      <mat-select (selectionChange)="onPostStatusCodeChange($event)">
+        @for (statusCode of postStatusCodes; track statusCode.id) {
+        <mat-option [value]="statusCode.value">{{
+          statusCode.value
+        }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button
+      mat-raised-button
+      type="button"
+      (click)="sendPost(selectedPostStatusCode)"
+      [disabled]="!selectedPostStatusCode"
+    >
+      POST {{ selectedPostStatusCode }}
+    </button>
+  </div>
+
+  <div class="container">
+    <mat-form-field>
+      <mat-label>Status code</mat-label>
+      <mat-select (selectionChange)="onGetStatusCodeChange($event)">
+        @for (statusCode of getStatusCodes; track statusCode.id) {
+        <mat-option [value]="statusCode.value">{{
+          statusCode.value
+        }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button
+      mat-raised-button
+      type="button"
+      (click)="sendGet(selectedGetStatusCode)"
+      [disabled]="!selectedGetStatusCode"
+    >
+      GET {{ selectedGetStatusCode }}
+    </button>
+  </div>
+</div>

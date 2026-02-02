@@ -1,0 +1,66 @@
+:host {
+  display: flex;
+  flex-flow: row;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+
+  .spacer {
+    text-align: center;
+    font-size: 2rem;
+  }
+
+  .locker.left {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    gap: 2rem;
+
+    img {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    span {
+      font-size: 2rem;
+    }
+  }
+  
+  .locker.blink {
+    display: flex;
+    flex-flow: row;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      vertical-align: middle;
+    }
+
+    .online {
+      background-color: green;
+    }
+
+    .offline {
+      background-color: red;
+    }
+
+    .blink {
+      animation: blink-animation 1.5s steps(2, start) infinite;
+    }
+  }
+}
+
+@keyframes blink-animation {
+  to {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,40 @@
+# Nom de l'action GitHub utilisée pour pousser sur le dépôt Epitech
+name: Push on Epitech repository
+
+# Déclenchement de l'action sur chaque push
+on:
+  push:
+    branches:
+      - '*'    # Sur n'importe quelle branche principale
+      - '*/*'  # Sur n'importe quelle sous-branche
+
+jobs:
+  mirroring:
+    # Condition : ce job ne s'exécute que si le dépôt est 'BastienSLS/adieuCloude'
+    if: github.repository == 'BastienSLS/T-CLO-902-JAILBREAK'
+    
+    # Utilisation de la dernière version d'Ubuntu pour exécuter ce job
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Premier pas : Checkout du dépôt GitHub
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                # Récupérer l'intégralité de l'historique Git pour pouvoir forcer le push
+          token: ${{ secrets.TOKEN_GITHUB }}  # Utilisation d'un jeton secret pour authentification
+
+      # Second pas : Configurer et committer les fichiers modifiés
+      - name: Commit files
+        run: |
+          # Configurer l'utilisateur Git pour le commit (action bot)
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          
+          # Changer de branche sur celle correspondant à la variable d'environnement $CI_COMMIT_REF_NAME
+          git checkout $CI_COMMIT_REF_NAME
+          
+          # Pousser les modifications de force sur le dépôt Epitech avec la branche correcte
+          git push --force https://github.com/EpitechMscProPromo2025/T-CLO-902-TLS_1.git $CI_COMMIT_REF_NAME
+        env:
+          # Variable d'environnement qui contient la référence de la branche actuelle
+          CI_COMMIT_REF_NAME: ${{ github.ref }}

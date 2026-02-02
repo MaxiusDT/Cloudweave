@@ -1,0 +1,11 @@
+# templates/metallb-addresses.yaml
+{{- if .Values.ipAddressPool.addresses }}
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: {{ .Values.ipAddressPool.name }}
+  namespace: metallb # Ensure this matches your MetalLB installation namespace
+spec:
+  addresses:
+    {{- toYaml .Values.ipAddressPool.addresses | nindent 4 }}
+{{- end }}

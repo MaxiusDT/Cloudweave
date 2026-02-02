@@ -1,0 +1,29 @@
+<app-header></app-header>
+
+<mat-tab-group>
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon>description</mat-icon>
+      Logs
+    </ng-template>
+    <app-logs></app-logs>
+  </mat-tab>
+
+  @if (stressTestEnabled) {
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon>monitoring</mat-icon>
+      Stress Test
+    </ng-template>
+    <app-stress-test></app-stress-test>
+  </mat-tab>
+  }
+
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon>timeline</mat-icon>
+      Traces
+    </ng-template>
+    <app-traces></app-traces>
+  </mat-tab>
+</mat-tab-group>

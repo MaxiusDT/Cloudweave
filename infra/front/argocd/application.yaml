@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frontend
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/BastienSLS/T-CLO-902-JAILBREAK.git
+    path: infra/front/helm-chart
+    targetRevision: develop
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: frontend
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+

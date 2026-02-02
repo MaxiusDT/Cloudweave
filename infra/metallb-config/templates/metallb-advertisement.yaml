@@ -1,0 +1,11 @@
+# templates/metallb-advertisement.yaml
+{{- if .Values.advertisement.poolName }}
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: {{ .Values.advertisement.name }}
+  namespace: metallb # Ensure this matches your MetalLB installation namespace
+spec:
+  ipAddressPools:
+    - {{ .Values.advertisement.poolName }}
+{{- end }}

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-backend
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - port: {{ .Values.service.ports.default.port }}
+    targetPort: {{ .Values.service.ports.default.targetPort }}
+    name: {{ .Values.service.ports.default.name }}
+    protocol: {{ .Values.service.ports.default.protocol }}
+  - port: {{ .Values.service.ports.prometheus.port }}
+    targetPort: {{ .Values.service.ports.prometheus.targetPort }}
+    name: {{ .Values.service.ports.prometheus.name }}
+    protocol: {{ .Values.service.ports.default.protocol }}
+  selector:
+    app: {{ .Release.Name }}-backend
